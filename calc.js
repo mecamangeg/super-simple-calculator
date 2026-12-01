@@ -70,8 +70,19 @@ function handleOperator(state, nextOperator) {
   return next;
 }
 
-// One key press. kind is the key's class on the page: 'operator', 'decimal', 'all-clear', or 'digit' for the rest.
+// The = key: finish the pending operation and show its result. With nothing pending (or no second number yet), nothing changes.
+// The result is left on screen as a finished number: an operator continues from it, a digit starts a new number.
+function handleEquals(state) {
+  const { firstOperand, displayValue, operator, waitingForSecondOperand } = state;
+  if (!operator || waitingForSecondOperand) return state;
+
+  const result = calculate(firstOperand, parseFloat(displayValue), operator);
+  return { displayValue: formatResult(result), firstOperand: null, waitingForSecondOperand: true, operator: null };
+}
+
+// One key press. kind is the key's class on the page: 'operator', 'decimal', 'equal-sign', 'all-clear', or 'digit' for the rest.
 function pressKey(state, kind, value) {
+  if (kind === 'equal-sign') return handleEquals(state);
   if (kind === 'operator') return handleOperator(state, value);
   if (kind === 'decimal') return inputDecimal(state, value);
   if (kind === 'all-clear') return initialState();
@@ -79,5 +90,5 @@ function pressKey(state, kind, value) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { initialState, inputDigit, inputDecimal, calculate, formatResult, handleOperator, pressKey };
+  module.exports = { initialState, inputDigit, inputDecimal, calculate, formatResult, handleOperator, handleEquals, pressKey };
 }

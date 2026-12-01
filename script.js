@@ -15,7 +15,7 @@ keys.addEventListener('click', (event) => {
     return;
   }
 
-  const kind = ['operator', 'decimal', 'all-clear'].find((name) => target.classList.contains(name)) || 'digit';
+  const kind = ['operator', 'decimal', 'equal-sign', 'all-clear'].find((name) => target.classList.contains(name)) || 'digit';
   calculator = pressKey(calculator, kind, target.value);
   updateDisplay();
 });
