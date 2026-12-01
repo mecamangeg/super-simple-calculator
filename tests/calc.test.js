@@ -6,7 +6,7 @@ const calc = require('../calc.js');
 // Press keys as the page does: each key's kind follows its class in index.html.
 function press(keys, state = calc.initialState()) {
   const kind = (key) => (['+', '-', '*', '/'].includes(key) ? 'operator'
-    : key === '.' ? 'decimal' : key === 'all-clear' ? 'all-clear' : 'digit');
+    : key === '.' ? 'decimal' : key === 'all-clear' ? 'all-clear' : key === '=' ? 'equal-sign' : 'digit');
   return keys.reduce((s, key) => calc.pressKey(s, kind(key), key), state);
 }
 const screen = (keys) => press(keys).displayValue;
@@ -105,6 +105,23 @@ test('keys: AC clears everything', () => {
   assert.deepEqual(press(['9', '*', '9', 'all-clear']), calc.initialState());
 });
 
-test('keys: the = key has no handler yet, so it is typed like a digit (current behaviour)', () => {
-  assert.equal(screen(['7', '+', '3', '=']), '3=');
+test('keys: = shows the result of the pending operation', () => {
+  assert.equal(screen(['7', '+', '3', '=']), '10');
+  assert.equal(screen(['9', '/', '3', '=']), '3');
+  assert.equal(screen(['2', '*', '3', '.', '5', '=']), '7');
+  assert.equal(screen(['5', '-', '8', '=']), '-3');
+});
+
+test('keys: after a result, an operator continues from it', () => {
+  assert.equal(screen(['7', '+', '3', '=', '+', '2', '=']), '12');
+});
+
+test('keys: after a result, a digit starts a new number', () => {
+  assert.equal(screen(['7', '+', '3', '=', '4']), '4');
+});
+
+test('keys: = with no pending operation leaves the screen unchanged', () => {
+  assert.equal(screen(['5', '=']), '5');
+  assert.equal(screen(['=']), '0');
+  assert.equal(screen(['7', '+', '=']), '7');
 });
